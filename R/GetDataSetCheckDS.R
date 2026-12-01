@@ -9,12 +9,12 @@
 #'
 #' Server-side AGGREGATE method
 #'
-#' @param DataSetName.S \code{string} - Name of Data Set object (list) on server, usually "RawDataSet", "CuratedDataSet" or "AugmentedDataSet"
+#' @param DataSetName.S \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "AugmentedDataSet"
 #' @param RequiredTableNames.S Optional \code{character vector} - Names of required tables
 #' @param RequiredFeatureNames.S Optional \code{list} of \code{character vectors} - Names of required features - Default: \code{names(Table)}
 #' @param EligibleValueSets.S Optional \code{list} of \code{character vectors} containing sets of eligible values for corresponding feature.
 #' @param Module.S Optional \code{string} identifying a defined data set and the corresponding meta data (Examples: 'CCP' / 'P21')
-#' @param Stage.S Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Raw' / 'Curated' / 'Augmented'
+#' @param Stage.S Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Source' / 'Refined' / 'Augmented'
 #'
 #' @return A \code{list} containing meta data about tables in a data set
 #'
@@ -31,14 +31,14 @@ GetDataSetCheckDS <- function(DataSetName.S,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DataSetName.S <- "P21.RawDataSet"
-  # DataSet <- readRDS(file = "../dsFredaP21/Development/Data/RealData/RawDataSet.rds")
+  # DataSetName.S <- "P21.SourceDataSet"
+  # DataSet <- readRDS(file = "../dsFredaP21/Development/Data/RealData/SourceDataSet.rds")
   # DataSet <- ADS
   # RequiredTableNames.S <- NULL
   # RequiredFeatureNames.S <- NULL
   # EligibleValueSets.S <- NULL
   # Module.S <- "P21"
-  # Stage.S <- "Raw"
+  # Stage.S <- "Source"
 
   # --- Argument Validation ---
   assert_that(is.string(DataSetName.S))
@@ -46,7 +46,7 @@ GetDataSetCheckDS <- function(DataSetName.S,
   if (!is.null(RequiredFeatureNames.S)) { assert_that(is.list(RequiredFeatureNames.S)) }
   if (!is.null(EligibleValueSets.S)) { assert_that(is.list(EligibleValueSets.S)) }
   if (!is.null(Module.S)) { assert_that(is.string(Module.S), Module.S %in% names(dsFreda::Meta.Modules),
-                                        is.string(Stage.S), Stage.S %in% c("Raw", "Curated", "Augmented")) }
+                                        is.string(Stage.S), Stage.S %in% c("Source", "Refined", "Augmented")) }
 
 #-------------------------------------------------------------------------------
 
@@ -67,7 +67,7 @@ GetDataSetCheckDS <- function(DataSetName.S,
       # Get package name from 'Meta.Modules'
       ModulePackageName <- dsFreda::Meta.Modules[[Module.S]]
 
-      if (Stage.S %in% c("Raw", "Curated"))
+      if (Stage.S %in% c("Source", "Refined"))
       {
           # Get package-owned module-specific meta data
           Meta.Tables.Module <- eval(parse(text = paste0(ModulePackageName, "::Meta.Tables")))
@@ -77,10 +77,10 @@ GetDataSetCheckDS <- function(DataSetName.S,
           # If module meta data is available, get required table and feature names as well as EligibleValueSets from it
           if (length(Meta.Tables.Module) > 0 & length(Meta.Features.Module) > 0 & length(Meta.Values.Module) > 0)
           {
-              TableNameColumn <- "TableName.Curated"      # Once tables are loaded into R session they should already have 'curated' table names ('TableName.Raw' refers to table names in Opal DB)
-              FeatureNameColumn <- "FeatureName.Curated"      # Per current default in module-specific functions, feature names are directly recoded into 'Curated' form upon RDS loading
+              TableNameColumn <- "TableName.Refined"      # Once tables are loaded into R session they should already have 'Refined' table names ('TableName.Source' refers to table names in Opal DB)
+              FeatureNameColumn <- "FeatureName.Refined"      # Per current default in module-specific functions, feature names are directly recoded into 'Refined' form upon SDS loading
 
-              # Defining relevant column names depending on transformation stage ('Raw' or 'Curated')
+              # Defining relevant column names depending on transformation stage ('Source' or 'Refined')
               # FeatureNameColumn <- paste0("FeatureName.", Stage.S)
               ValueColumn <- paste0("Value.", Stage.S)
 
@@ -91,7 +91,7 @@ GetDataSetCheckDS <- function(DataSetName.S,
               # Get required feature names as list of character vectors (one for each table)
               RequiredFeatureNames.S <- RequiredTableNames.S %>%
                                             map(\(tablename) Meta.Features.Module %>%
-                                                                  filter(TableName.Curated == tablename) %>%
+                                                                  filter(TableName.Refined == tablename) %>%
                                                                   pull({{ FeatureNameColumn }})) %>%
                                             set_names(nm = RequiredTableNames.S)
 

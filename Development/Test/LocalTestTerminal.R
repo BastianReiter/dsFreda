@@ -5,40 +5,40 @@ library(purrr)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load CCP test data as raw data set
+# Load CCP test data as Source data set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RawDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
-#RawDataSet <- readRDS("../Data/CCP/CCPTestData_MH.rds") %>% pluck("Mannheim")
+SourceDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
+#SourceDataSet <- readRDS("../Data/CCP/CCPTestData_MH.rds") %>% pluck("Mannheim")
 
-# Rename tables of RawDataSet (the names are also changed when tables are being loaded into R server sessions)
-# vc_Lookup <- dsCCPhos::Meta.Tables$TableName.Curated
-# names(vc_Lookup) <- dsCCPhos::Meta.Tables$TableName.Raw
-# names(RawDataSet) <- sapply(names(RawDataSet),
+# Rename tables of SourceDataSet (the names are also changed when tables are being loaded into R server sessions)
+# vc_Lookup <- dsCCPhos::Meta.Tables$TableName.Refined
+# names(vc_Lookup) <- dsCCPhos::Meta.Tables$TableName.Source
+# names(SourceDataSet) <- sapply(names(SourceDataSet),
 #                             function(TableName) { vc_Lookup[TableName] })
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Perform preparatory operations prior to curation
+# Perform preparatory operations prior to Refinement
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# RDSPreparation <- PrepareRawDataDS(RawDataSetName.S = "RawDataSet",
+# SDSPreparation <- PrepareSourceDataDS(SourceDataSetName.S = "SourceDataSet",
 #                                    Module.S = "CCP",
 #                                    Conversion.IntoCharacter.S = "All",
 #                                    #Conversion.DateIntoPOSIXct.S = .encode_tidy_eval("list('.All' = c('%Y%m%d%H%M', '%Y%m%d', '%Y-%m-%d'))", .get_encode_dictionary()),
-#                                    CurateFeatureNames.S = TRUE)
+#                                    RefineFeatureNames.S = TRUE)
 
-# RawDataSet <- RDSPreparation$RawDataSet
+# SourceDataSet <- SDSPreparation$SourceDataSet
 
 
 # GetErrorTraceDS(call("PrintSoloMessage", message = 123))
 
 # Using test data from servers
-# RawDataSet <- readRDS("../dsFreda/Development/Test/FailingTestData.rds") %>% pluck("ServerA")
-# TableNameLookup <- dsCCPhos::Meta.Tables %>% select(TableName.Curated, TableName.Raw) %>% tibble::deframe()
+# SourceDataSet <- readRDS("../dsFreda/Development/Test/FailingTestData.rds") %>% pluck("ServerA")
+# TableNameLookup <- dsCCPhos::Meta.Tables %>% select(TableName.Refined, TableName.Source) %>% tibble::deframe()
 # names(TestDataReal) <- TableNameLookup[names(TestDataReal)]
 
-# Test <- RawDataSet$Patient %>%
+# Test <- SourceDataSet$Patient %>%
 #             group_by(across(-CausesOfDeath)) %>%
 #             summarize(CausesOfDeath = paste0(CausesOfDeath, collapse = " / "))
 
@@ -47,52 +47,52 @@ RawDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
 # Check Tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "RawDataSet",
+SDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "SourceDataSet",
                                    Module.S = "CCP",
-                                   Stage.S = "Raw")
+                                   Stage.S = "Source")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Curate data
+# Refine data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CurationOutput <- dsFreda::CurateDataDS(RawDataSetName.S = "RawDataSet",
+RefinementOutput <- dsFreda::RefineDataDS(SourceDataSetName.S = "SourceDataSet",
                                         Module.S = "CCP")
 
-CuratedDataSet <- CurationOutput$DataSet
+RefinedDataSet <- RefinementOutput$DataSet
 
 
-FredaGUI::Widget.CurationReport(CurationReport = CurationOutput$Report)
+FredaGUI::Widget.RefinementReport(RefinementReport = RefinementOutput$Report)
 
-CurationOutput$Report$Counter$Extensive$SystemicTherapy$StageLevel
+RefinementOutput$Report$Counter$Extensive$SystemicTherapy$StageLevel
 
-Rem <- CurationOutput$Report$DataHarmonization$DataRemediation
+Rem <- RefinementOutput$Report$DataHarmonization$DataRemediation
 
-CDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "CuratedDataSet",
+RDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "RefinedDataSet",
                                    Module.S = "CCP",
-                                   Stage.S = "Curated")
+                                   Stage.S = "Refined")
 
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Augment data
+# Enrich data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-AugmentationOutput <- dsCCPhos::AugmentDataDS(CuratedDataSetName.S = "CuratedDataSet")
+EnrichmentOutput <- dsCCPhos::EnrichDataDS(RefinedDataSetName.S = "RefinedDataSet")
 
-ADS <- AugmentationOutput$AugmentedDataSet
+EDS <- EnrichmentOutput$EnrichedDataSet
 
-ADSTableCheck <- GetDataSetCheckDS(DataSetName.S = "ADS")
-
-
-CCP.ADS.Diagnosis <- ADS$Diagnosis
+EDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "EDS")
 
 
-ADS.Patient <- ADS$Patient %>%
+CCP.EDS.Diagnosis <- EDS$Diagnosis
+
+
+EDS.Patient <- EDS$Patient %>%
                     filter(CountDiagnoses == 1)
 
 
-Analysis <- JoinTablesDS(TableNameA.S = "ADS$Patient",
-                         TableNameB.S = "ADS$Diagnosis",
+Analysis <- JoinTablesDS(TableNameA.S = "EDS$Patient",
+                         TableNameB.S = "EDS$Diagnosis",
                          ByStatement.S = "PatientID")
 
 Test <- GetSampleStatisticsDS(TableName.S = "Analysis",
@@ -100,18 +100,18 @@ Test <- GetSampleStatisticsDS(TableName.S = "Analysis",
                               GroupingFeatureName.S = "UICCStageCategory",
                               ReturnECDF.S = TRUE)
 
-Test <- GetFrequencyTableDS(TableName.S = "ADS$Diagnosis",
+Test <- GetFrequencyTableDS(TableName.S = "EDS$Diagnosis",
                             FeatureName.S = "DiagnosisID")
 
 #
 #
-# SampleStatistics <- GetSampleStatisticsDS(TableName.S = "ADS$Patients",
+# SampleStatistics <- GetSampleStatisticsDS(TableName.S = "EDS$Patients",
 #                                           FeatureName.S = "LastVitalStatus")
 # SampleStatistics$Statistics
 
 
 
-GetFrequencyTableDS(TableName.S = "CCP.ADS.Diagnosis",
+GetFrequencyTableDS(TableName.S = "CCP.EDS.Diagnosis",
                     FeatureName.S = "ICD10Code")
 
 

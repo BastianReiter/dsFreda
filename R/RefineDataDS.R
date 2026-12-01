@@ -55,7 +55,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
+CurateDataDS <- function(SourceDataSetName.S = "SourceDataSet",
                          Module.S,
                          Profile.CurationProcess.S = "Default",
                          Profile.DataRemediation.S = "Default",
@@ -125,7 +125,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
 
 
   # --- For Testing Purposes ---
-  # RawDataSetName.S <- "RawDataSet"
+  # SourceDataSetName.S <- "SourceDataSet"
   # Module.S <- "CCP"
   # Profile.CurationProcess.S <- "Default"
   # Profile.DataRemediation.S <- "Default"
@@ -141,7 +141,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
   # Profile.TransformativeExpressions.S <- "Default"
 
   # --- Argument Validation ---
-  assert_that(is.string(RawDataSetName.S),
+  assert_that(is.string(SourceDataSetName.S),
               is.string(Module.S),
               is.string(Profile.CurationProcess.S),
               is.string(Profile.DataRemediation.S),
@@ -237,7 +237,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
 #-------------------------------------------------------------------------------
 
   # Parse expression and evaluate
-  DataSet <- eval(parse(text = RawDataSetName.S), envir = parent.frame())
+  DataSet <- eval(parse(text = SourceDataSetName.S), envir = parent.frame())
 
 
 #-------------------------------------------------------------------------------
@@ -373,7 +373,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                   imap(function(Table, tablename)
                        {
                           # Create named vector to look up matching feature names in meta data ('OldName' = 'NewName')
-                          Lookup <- MetaData$Features %>% filter(TableName.Curated == tablename) %>% pull(FeatureName.Raw)
+                          Lookup <- MetaData$Features %>% filter(TableName.Curated == tablename) %>% pull(FeatureName.Source)
                           names(Lookup) <- MetaData$Features %>% filter(TableName.Curated == tablename) %>% pull(FeatureName.Curated)
 
                           if (length(Table) > 0)
@@ -991,7 +991,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                                                       Values <- MetaData$Values %>%
                                                                                         filter(Table == tablename,
                                                                                                FeatureName.Curated == featurename) %>%
-                                                                                        select(Value.Raw,
+                                                                                        select(Value.Source,
                                                                                                Value.Curated)
 
                                                                       if (nrow(Values) == 0) { return(NULL) } else { return(Values) }
@@ -1029,24 +1029,24 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
 
                                             Table %>%
                                                  select(names(TableTrackingMetaData)) %>%
-                                                 rename_with(.fn = ~ str_c(., "___Raw"),   # Three underscores for later use in pivot_longer()
+                                                 rename_with(.fn = ~ str_c(., "___Source"),   # Three underscores for later use in pivot_longer()
                                                              .cols = everything()) %>%
                                                  mutate(.TrackID = row_number(), .before = 1)   # Create TrackID to enable correct mapping and further processing
                                        }
                                     })
 
-  ValueCounts.Raw <- map2(.x = DataSet,
+  ValueCounts.Source <- map2(.x = DataSet,
                           .y = TrackingMetaData,
                           .f = function(Table, TableTrackingMetaData)
                                {
                                   Table %>%
                                       dsFreda::TrackValueCounts(FeatureNames = names(TableTrackingMetaData),
-                                                                TransformationStage = "Raw") %>%
+                                                                TransformationStage = "Source") %>%
                                       select(Feature,
                                              Value,
                                              Frequency) %>%
-                                      rename(Value.Raw = Value,
-                                             Count.Raw = Frequency)
+                                      rename(Value.Source = Value,
+                                             Count.Source = Frequency)
                                })
 
 
@@ -1119,13 +1119,13 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                       for (featurename in RemediationProcess$Feature)
                                       {
                                           # Get set of eligible values (raw stage) for current feature
-                                          EligibleValueSet.Raw <- MetaData$Values %>%
+                                          EligibleValueSet.Source <- MetaData$Values %>%
                                                                       filter(Table == tablename,
                                                                              FeatureName.Curated == featurename) %>%
-                                                                      pull(Value.Raw)   # Eligible Values PRIOR to recoding
+                                                                      pull(Value.Source)   # Eligible Values PRIOR to recoding
 
                                           # Count ineligible values in current feature prior to data remediation
-                                          CountIneligibleValues = sum(!is.na(Table[[featurename]]) & (Table[[featurename]] %notin% EligibleValueSet.Raw))
+                                          CountIneligibleValues = sum(!is.na(Table[[featurename]]) & (Table[[featurename]] %notin% EligibleValueSet.Source))
 
                                           # Check if there are no ineligible feature values needing remediation
                                           if (is.na(CountIneligibleValues) | CountIneligibleValues == 0)
@@ -1171,7 +1171,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                                                                              FeatureName = featurename,
                                                                                              ContextDataFrame = Table,
                                                                                              Methods = Methods,
-                                                                                             EligibleValueSet = EligibleValueSet.Raw,
+                                                                                             EligibleValueSet = EligibleValueSet.Source,
                                                                                              TransformativeExpressions = TransformativeExpressions,
                                                                                              StringExtraction = StringExtraction,
                                                                                              Dictionary = Dictionary,
@@ -1243,7 +1243,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
 
                                             CurrentTransformationTracks %>%
                                                 left_join(RemediatedValues, by = join_by(.TrackID)) %>%
-                                                distinct(pick(contains("___Raw")), .keep_all = TRUE)
+                                                distinct(pick(contains("___Source")), .keep_all = TRUE)
                                        }
                                    })
 
@@ -1310,7 +1310,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                       RecodingDictionaries <- MetaData$Values %>%
                                                                   filter(Table == tablename) %>%
                                                                   split(.$FeatureName.Curated) %>%      # 'split' is a base function and needs '.$' to address 'FeatureName.Curated'
-                                                                  map(\(Values) with(Values, set_names(Value.Curated, Value.Raw)))
+                                                                  map(\(Values) with(Values, set_names(Value.Curated, Value.Source)))
 
                                       for (featurename in FeaturesWithValueSets)
                                       {
@@ -1377,7 +1377,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                             TableTransformationTracks %>%
                                                 left_join(RecodedValues,
                                                           by = join_by(.TrackID)) %>%
-                                                distinct(pick(contains("___Raw")), .keep_all = TRUE)
+                                                distinct(pick(contains("___Source")), .keep_all = TRUE)
                                         }
                                    })
 
@@ -1588,7 +1588,7 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                             TableTransformationTracks %>%
                                                 left_join(FinalizedValues,
                                                           by = join_by(.TrackID)) %>%
-                                                distinct(pick(contains("___Raw")), .keep_all = TRUE)
+                                                distinct(pick(contains("___Source")), .keep_all = TRUE)
                                         }
                                     })
 
@@ -1652,19 +1652,19 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                                                                         values_from = Value) %>%
                                                                      select(-.TrackID) %>%
                                                                      distinct() %>%
-                                                                     rename(Value.Raw = Raw,
+                                                                     rename(Value.Source = Source,
                                                                             Value.Remediated = Remediated,
                                                                             Value.Recoded = Recoded,
                                                                             Value.Final = Final) %>%
                                                                      left_join(UnremediatedValues.SubstitutionSettings, by = join_by(Feature)) %>%
                                                                      rowwise() %>%
                                                                      mutate(IsOccurring = TRUE,
-                                                                            IsEligible.Raw = ifelse(is.na(Value.Raw) | is.null(TableTrackingMetaData[[Feature]]),      # If value is NA or if there is no set of eligible values, set variable NA...
+                                                                            IsEligible.Source = ifelse(is.na(Value.Source) | is.null(TableTrackingMetaData[[Feature]]),      # If value is NA or if there is no set of eligible values, set variable NA...
                                                                                                     NA,
-                                                                                                    Value.Raw %in% TableTrackingMetaData[[Feature]]$Value.Raw),      # ... else check if specific row value is in set of eligible values
+                                                                                                    Value.Source %in% TableTrackingMetaData[[Feature]]$Value.Source),      # ... else check if specific row value is in set of eligible values
                                                                             IsEligible.Remediated = ifelse(is.na(Value.Remediated) | is.null(TableTrackingMetaData[[Feature]]),
                                                                                                            NA,
-                                                                                                           Value.Remediated %in% TableTrackingMetaData[[Feature]]$Value.Raw),
+                                                                                                           Value.Remediated %in% TableTrackingMetaData[[Feature]]$Value.Source),
                                                                             IsEligible.Recoded = ifelse(is.na(Value.Recoded) | is.null(TableTrackingMetaData[[Feature]]),
                                                                                                         NA,
                                                                                                         Value.Recoded %in% TableTrackingMetaData[[Feature]]$Value.Curated),
@@ -1682,9 +1682,9 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                                       for (i in 1:length(TableTrackingMetaData))   # Loop through all monitored features of a table
                                                       {
                                                          AllEligibleValues <- tibble(Feature = names(TableTrackingMetaData)[i],
-                                                                                     Value.Raw = TableTrackingMetaData[[i]]$Value.Raw,
+                                                                                     Value.Source = TableTrackingMetaData[[i]]$Value.Source,
                                                                                      IsOccurring = FALSE,
-                                                                                     IsEligible.Raw = TRUE)
+                                                                                     IsEligible.Source = TRUE)
 
                                                          Summary <- bind_rows(Summary,
                                                                               AllEligibleValues)
@@ -1694,15 +1694,15 @@ CurateDataDS <- function(RawDataSetName.S = "RawDataSet",
                                                       # Result: All eligible values are included in summary, regardless of occurrence
                                                       #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                                       Summary <- Summary %>%
-                                                                    group_by(Feature, Value.Raw) %>%
+                                                                    group_by(Feature, Value.Source) %>%
                                                                         arrange(desc(IsOccurring), .by_group = TRUE) %>%
                                                                         slice_head() %>%
                                                                     ungroup() %>%
                                                                     arrange(Feature,
                                                                             desc(IsOccurring),
-                                                                            desc(IsEligible.Raw),
+                                                                            desc(IsEligible.Source),
                                                                             desc(IsEligible.Remediated),
-                                                                            Value.Raw)
+                                                                            Value.Source)
 
                                                       return(Summary)
                                                  }
