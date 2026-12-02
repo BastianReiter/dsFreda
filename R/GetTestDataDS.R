@@ -54,7 +54,7 @@ GetTestDataDS <- function(DataSetName.S = NA_character_,
   SampleIDs <- sample(AllPatientIDs,
                       size = SampleSize.S)
 
-  # Subset RDS tables with sampled PatientIDs
+  # Subset SDS tables with sampled PatientIDs
   DataSetSample <- DataSet %>%
                         imap(function(Table, tablename)
                              {

@@ -6,7 +6,7 @@
 \usage{
 RefineDataDS(
   SourceDataSetName.S = "SourceDataSet",
-  FREDAModule.S,
+  FREDAModulePointer.S,
   Profile.RefinementProcess.S = "Default",
   Profile.DataRemediation.S = "Default",
   Profile.Dictionary.S = "Default",
@@ -24,7 +24,7 @@ RefineDataDS(
 \arguments{
 \item{SourceDataSetName.S}{\code{character} - Name of Source Data Set object (list) on server - Default: 'SourceDataSet'}
 
-\item{FREDAModule.S}{Optional \code{string} - Name of a FREDA Module object, identifying a defined data model with the corresponding meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
+\item{FREDAModulePointer.S}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
 \item{Profile.RefinementProcess.S}{\code{string} - "Default"}
 
@@ -82,7 +82,7 @@ A \code{list} containing the following objects:
 \item Messages \code{list}}
 }
 \description{
-Transforms Source Data Set (SDS) into Refined Data Set (CDS) while tracking data set transformation.
+Transforms Source Data Set (SDS) into Refined Data Set (RDS) while tracking data set transformation.
 }
 \details{
 Server-side ASSIGN method

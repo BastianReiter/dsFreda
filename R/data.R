@@ -28,6 +28,5 @@
 #'
 #' @format ## `Set.PrivacyProfile.Chosen`
 #' \code{string}
-#' }
 "Set.PrivacyProfile.Chosen"
 

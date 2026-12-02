@@ -10,7 +10,6 @@
 \code{string}
 }
 }
-}
 \usage{
 Set.PrivacyProfile.Chosen
 }

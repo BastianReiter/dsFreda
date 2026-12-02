@@ -1,12 +1,12 @@
 
 #' RefineDataDS
 #'
-#' Transforms Source Data Set (SDS) into Refined Data Set (CDS) while tracking data set transformation.
+#' Transforms Source Data Set (SDS) into Refined Data Set (RDS) while tracking data set transformation.
 #'
 #' Server-side ASSIGN method
 #'
 #' @param SourceDataSetName.S \code{character} - Name of Source Data Set object (list) on server - Default: 'SourceDataSet'
-#' @param FREDAModule.S Optional \code{string} - Name of a FREDA Module object, identifying a defined data model with the corresponding meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
+#' @param FREDAModulePointer.S \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
 #' @param Profile.RefinementProcess.S \code{string} - "Default"
 #' @param Profile.DataRemediation.S \code{string} - "Default"
 #' @param Profile.Dictionary.S \code{string} - "Default"
@@ -55,7 +55,7 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 RefineDataDS <- function(SourceDataSetName.S = "SourceDataSet",
-                         FREDAModule.S,
+                         FREDAModulePointer.S,
                          Profile.RefinementProcess.S = "Default",
                          Profile.DataRemediation.S = "Default",
                          Profile.Dictionary.S = "Default",
@@ -72,7 +72,7 @@ RefineDataDS <- function(SourceDataSetName.S = "SourceDataSet",
 {
   # --- For Testing Purposes ---
   # SourceDataSetName.S <- "SourceDataSet"
-  # FREDAModule.S <- "CCP"
+  # FREDAModulePointer.S <- "CCP"
   # Profile.RefinementProcess.S <- "Default"
   # Profile.DataRemediation.S <- "Default"
   # Profile.Dictionary.S <- "Default"
@@ -88,7 +88,7 @@ RefineDataDS <- function(SourceDataSetName.S = "SourceDataSet",
 
   # --- Argument Validation ---
   assert_that(is.string(SourceDataSetName.S),
-              is.string(FREDAModule.S),
+              is.string(FREDAModulePointer.S),
               is.string(Profile.RefinementProcess.S),
               is.string(Profile.DataRemediation.S),
               is.string(Profile.Dictionary.S),
@@ -104,7 +104,7 @@ RefineDataDS <- function(SourceDataSetName.S = "SourceDataSet",
 
   # Get local objects
   SourceDataSet <- eval(parse(text = SourceDataSetName.S), envir = parent.frame())
-  FREDAModule <- eval(parse(text = FREDAModule.S), envir = parent.frame())
+  FREDAModule <- eval(parse(text = FREDAModulePointer.S), envir = parent.frame())
 
 #-------------------------------------------------------------------------------
 

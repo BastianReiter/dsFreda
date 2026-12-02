@@ -6,7 +6,7 @@
 \usage{
 PrepareSourceDataDS(
   SourceDataSetName.S,
-  FREDAModule.S,
+  FREDAModulePointer.S,
   FeatureNames.Dictionary.S = list(),
   FeatureNames.FuzzyStringMatching.Run.S = FALSE,
   FeatureNames.FuzzyStringMatching.PreferredMethod.S = "jw",
@@ -23,11 +23,11 @@ PrepareSourceDataDS(
 \arguments{
 \item{SourceDataSetName.S}{\code{string} - Name of Source Data Set object (list) on server - Default: 'P21.SourceDataSet'}
 
-\item{FREDAModule.S}{Optional \code{string} - Name of a FREDA Module object, identifying a defined data model with the corresponding meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
+\item{FREDAModulePointer.S}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
-\item{FeatureNames.Dictionary.S}{Optional \code{list} containing dictionary data for raw feature name harmonization (Form: \code{list(Department = c(FAB = "Fachabteilung"))})}
+\item{FeatureNames.Dictionary.S}{Optional \code{list} containing dictionary data for Source feature name harmonization (Form: \code{list(Department = c(FAB = "Fachabteilung"))})}
 
-\item{FeatureNames.FuzzyStringMatching.Run.S}{\code{logical} - Whether to use fuzzy string matching to harmonize raw feature names}
+\item{FeatureNames.FuzzyStringMatching.Run.S}{\code{logical} - Whether to use fuzzy string matching to harmonize Source feature names}
 
 \item{FeatureNames.FuzzyStringMatching.PreferredMethod.S}{\code{logical} - Selects the method \code{stringdist()} uses (see \code{stringdist} documentation) - Default: 'jw'}
 
@@ -43,7 +43,7 @@ PrepareSourceDataDS(
 
 \item{Conversion.IntoDate.S}{\code{list} - An encoded string representing a list with character vectors containing date formats used in argument 'tryFormats' in function \code{base::as.Date}. List element should be either '.All' for all date features or specific date feature names. - Default: \code{NULL}}
 
-\item{Conversion.IntoPOSIXct}{\code{list} - An encoded string representing a list with character vectors containing datetime formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all datetime features or specific datetime feature names. - Default: \code{NULL}}
+\item{Conversion.IntoPOSIXct.S}{\code{list} - An encoded string representing a list with character vectors containing datetime formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all datetime features or specific datetime feature names. - Default: \code{NULL}}
 
 \item{RecodeFeatureNames}{\code{logical} - Indicating whether (after primary harmonization) feature names should be recoded from 'source' to 'refined' feature names according to FREDAModule-specific meta data}
 }
@@ -54,7 +54,7 @@ A \code{list} containing
 \item Messages (\code{character vector}) }
 }
 \description{
-Perform basic preparatory transformations on SourceDataSet prior to Curation:
+Perform basic preparatory transformations on SourceDataSet prior to Refinement:
 \itemize{  \item Feature name harmonization
 \item Add ID feature (running number) for tables without primary key feature
 \item Type- or format-conversion of features }
