@@ -27,11 +27,11 @@ GetReportingObjectDS <- function(ObjectName.S)
 #-------------------------------------------------------------------------------
 
   # To prevent disclosure, only the following objects are allowed to be handed to client
-  PermittedObjectNames <- c("CCP.AugmentationReport",
-                            "CCP.CurationReport",
+  PermittedObjectNames <- c("CCP.EnrichmentReport",
+                            "CCP.RefinementReport",
                             "Messages",
-                            "P21.AugmentationReport",
-                            "P21.CurationReport")
+                            "P21.EnrichmentReport",
+                            "P21.RefinementReport")
 
   if (ObjectName.S %in% PermittedObjectNames)
   {

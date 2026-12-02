@@ -3,6 +3,8 @@
 #'
 #' Calculate common sample statistics for a feature of a data.frame.
 #'
+#' Server-side AGGREGATE method
+#'
 #' @param TableName.S \code{string} - Name of the table that contains the feature
 #' @param FeatureName.S \code{string} - Name of feature
 #' @param GroupingFeatureName.S \code{string} - Name of optional grouping feature
@@ -60,80 +62,14 @@ GetSampleStatisticsDS <- function(TableName.S,
 
 #-------------------------------------------------------------------------------
 
-  # Initiate output object
-  Statistics <- NULL
-
-  # Get count of non-missing values in Feature
-  N.Valid <- sum(!is.na(Table[[FeatureName.S]]))
-
-  if (N.Valid > 0)
-  {
-      # Calculate parametric and non-parametric sample statistics
-      Statistics <- as_tibble(Table) %>%
-                        { if (RemoveNA.S == TRUE) { filter(., !is.na({{ FeatureName.S }})) } else {.} } %>%
-                        summarize(N = n(),
-                                  q5 = stats::quantile(.data[[FeatureName.S]], probs = 0.05, na.rm = RemoveNA.S),
-                                  Q1 = stats::quantile(.data[[FeatureName.S]], probs = 0.25, na.rm = RemoveNA.S),
-                                  Median = stats::median(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                  Q3 = stats::quantile(.data[[FeatureName.S]], probs = 0.75, na.rm = RemoveNA.S),
-                                  q95 = stats::quantile(.data[[FeatureName.S]], probs = 0.95, na.rm = RemoveNA.S),
-                                  MAD = stats::mad(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                  Mean = mean(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                  SD = stats::sd(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                  SEM = SD / sqrt(N)) %>%
-                        mutate(Mean = case_when(is.nan(Mean) ~ NA,
-                                                .default = Mean)) %>%
-                        ungroup()
-
-      # If GroupingFeatureName.S is passed...
-      if (!is.null(GroupingFeatureName.S))
-      {
-          # Get group-specific output
-          Groupwise <- as_tibble(Table) %>%
-                            { if (RemoveNA.S == TRUE) { filter(., !is.na({{ FeatureName.S }})) } else {.} } %>%
-                            group_by(., !!sym(GroupingFeatureName.S)) %>%
-                            summarize(N = n(),
-                                      q5 = stats::quantile(.data[[FeatureName.S]], probs = 0.05, na.rm = RemoveNA.S),
-                                      Q1 = stats::quantile(.data[[FeatureName.S]], probs = 0.25, na.rm = RemoveNA.S),
-                                      Median = stats::median(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                      Q3 = stats::quantile(.data[[FeatureName.S]], probs = 0.75, na.rm = RemoveNA.S),
-                                      q95 = stats::quantile(.data[[FeatureName.S]], probs = 0.95, na.rm = RemoveNA.S),
-                                      MAD = stats::mad(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                      Mean = mean(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                      SD = stats::sd(.data[[FeatureName.S]], na.rm = RemoveNA.S),
-                                      SEM = SD / sqrt(N)) %>%
-                            mutate(Mean = case_when(is.nan(Mean) ~ NA,
-                                                .default = Mean)) %>%
-                            ungroup()
-
-          # Create Extra column for later rbinding
-          Statistics <- Statistics %>%
-                            mutate(dummy = "AcrossGroups", .before = 1)
-
-          # Harmonize column names for rbinding
-          colnames(Statistics) <- colnames(Groupwise)
-
-          Statistics <- rbind(Statistics,
-                              Groupwise)
-      }
-  }
+  Return <- Freda::GetSampleStatistics(Table = Table,
+                                       FeatureName = FeatureName.S,
+                                       GroupingFeatureName = GroupingFeatureName.S,
+                                       RemoveNA = RemoveNA.S,
+                                       ReturnECDF = ReturnECDF.S)
 
 #-------------------------------------------------------------------------------
-
-  ECDF <- NULL
-
-  # if (ReturnECDF.S == TRUE)
-  # {
-  #       ECDF <- Table %>%
-  #                 { if (RemoveNA.S == TRUE) { filter(., !is.na({{ FeatureName.S }})) } else {.} } %>%
-  #                 { if (!is.null(GroupingFeatureName.S)) { group_by(., !!sym(GroupingFeatureName.S)) } else {.} } %>%
-  #                 summarize(N = n(),
-  #                           ECDF = list(ecdf(.data[[FeatureName.S]])))
-  # }
-
-#-------------------------------------------------------------------------------
-  return(list(Statistics = Statistics,
-              ECDF = ECDF))
+  return(Return)
 }
 
 

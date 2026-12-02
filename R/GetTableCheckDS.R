@@ -1,7 +1,7 @@
 
 #' GetTableCheckDS
 #'
-#' Wrapper function for \code{dsFreda::CheckTable()}. Checks out a \code{data.frame} and returns an informative list object.
+#' Wrapper function for \code{Freda::CheckTable()}. Checks out a \code{data.frame} and returns an informative list object.
 #'
 #' Server-side AGGREGATE method
 #'
@@ -44,14 +44,14 @@ GetTableCheckDS <- function(TableName.S,
   # Create only template if one of the conditions below is met
   if (length(Table) == 0 || GetTemplate.S == TRUE)
   {
-      TableCheck <- CheckTable(Table = NULL,
-                               RequiredFeatureNames = RequiredFeatureNames.S)
+      TableCheck <- Freda::CheckTable(Table = NULL,
+                                      RequiredFeatureNames = RequiredFeatureNames.S)
 
   } else {
 
-      TableCheck <- CheckTable(Table = Table,
-                               RequiredFeatureNames = RequiredFeatureNames.S,
-                               EligibleValueSets = EligibleValueSets.S)
+      TableCheck <- Freda::CheckTable(Table = Table,
+                                      RequiredFeatureNames = RequiredFeatureNames.S,
+                                      EligibleValueSets = EligibleValueSets.S)
   }
 
 #-------------------------------------------------------------------------------

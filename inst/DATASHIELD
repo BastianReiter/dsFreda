@@ -7,7 +7,7 @@ AggregateMethods:
     GetErrorTraceDS,
     GetObjectMetaDataDS,
     GetObjectStatusDS,
-    GetRDSValidationReportDS,
+    GetSDSValidationReportDS,
     GetReportingObjectDS,
     GetSampleStatisticsDS,
     GetSystemSpecsDS,
@@ -15,10 +15,10 @@ AggregateMethods:
     GetTestDataDS,
     GetTTEModelDS
 AssignMethods:
-    CurateDataDS,
+    RefineDataDS,
     ExtractFromListDS,
     FilterTableDS,
     JoinTablesDS,
     MakeListDS,
     MutateTableDS,
-    PrepareRawDataDS
+    PrepareSourceDataDS

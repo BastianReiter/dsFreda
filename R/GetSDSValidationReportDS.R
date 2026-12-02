@@ -1,7 +1,7 @@
 
-#' GetRDSValidationReportDS
+#' GetSDSValidationReportDS
 #'
-#' Performs validation operations on Raw Data Set (RDS) and returns a list containing informative data frames.
+#' Performs validation operations on Raw Data Set (SDS) and returns a list containing informative data frames.
 #'
 #' Server-side AGGREGATE method
 #'
@@ -13,7 +13,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-GetRDSValidationReportDS <- function(RawDataSetName.S = "RawDataSet")
+GetSDSValidationReportDS <- function(RawDataSetName.S = "RawDataSet")
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
@@ -38,7 +38,7 @@ GetRDSValidationReportDS <- function(RawDataSetName.S = "RawDataSet")
                     imap(function(dataframe, name)
                          {
                             # Create named vector to look up matching feature names in meta data ('OldName' = 'NewName')
-                            name <- str_remove(name, "RDS.")   # Remove "RDS." prefix from table names
+                            name <- str_remove(name, "SDS.")   # Remove "SDS." prefix from table names
                             vc_Lookup <- dplyr::filter(dsCCPhos::Meta.Features, TableName.Curated == name)$FeatureName.Raw
                             names(vc_Lookup) <- dplyr::filter(dsCCPhos::Meta.Features, TableName.Curated == name)$FeatureName.Curated
 
@@ -59,7 +59,7 @@ GetRDSValidationReportDS <- function(RawDataSetName.S = "RawDataSet")
                         map(function(tablename)
                              {
                                 # Get table feature names from meta data
-                                tablename <- str_remove(tablename, "RDS.")   # Remove "RDS." prefix from table names
+                                tablename <- str_remove(tablename, "SDS.")   # Remove "SDS." prefix from table names
                                 # Raw feature names
                                 vc_FeatureNames <- dplyr::filter(dsCCPhos::Meta.Features, TableName.Curated == tablename)$FeatureName.Raw
                                 # Corresponding curated feature names (used for ensured compatibility with R naming rules)
