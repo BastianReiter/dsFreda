@@ -4,9 +4,9 @@
 \name{dsFreda-package}
 \alias{dsFreda}
 \alias{dsFreda-package}
-\title{dsFreda: Federated Refinement, Exploration and Data Augmentation}
+\title{dsFreda: Federated Refinement and Exploration of Real-World Data (DataSHIELD server-side package)}
 \description{
-Server-side DataSHIELD R package as part of a Framework for Federated Data Processing
+Server-side DataSHIELD-compliant R package for FREDA - a tool for Federated Refinement and Exploration of Real-World Data
 }
 \seealso{
 Useful links:

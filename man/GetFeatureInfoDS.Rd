@@ -17,6 +17,9 @@ A \code{list}
 \description{
 Obtain data about feature type and sample size.
 }
+\details{
+Server-side AGGREGATE method
+}
 \author{
 Bastian Reiter
 }

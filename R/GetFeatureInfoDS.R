@@ -3,6 +3,8 @@
 #'
 #' Obtain data about feature type and sample size.
 #'
+#' Server-side AGGREGATE method
+#'
 #' @param TableName.S \code{string} - Name of the data frame that contains the feature
 #' @param FeatureName.S \code{string} - Name of feature
 #'

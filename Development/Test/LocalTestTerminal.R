@@ -1,6 +1,7 @@
 
 
 library(dplyr)
+library(Freda)
 library(purrr)
 
 
@@ -31,24 +32,13 @@ SourceDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
 # SourceDataSet <- SDSPreparation$SourceDataSet
 
 
-# GetErrorTraceDS(call("PrintSoloMessage", message = 123))
-
-# Using test data from servers
-# SourceDataSet <- readRDS("../dsFreda/Development/Test/FailingTestData.rds") %>% pluck("ServerA")
-# TableNameLookup <- dsCCPhos::Meta.Tables %>% select(TableName.Refined, TableName.Source) %>% tibble::deframe()
-# names(TestDataReal) <- TableNameLookup[names(TestDataReal)]
-
-# Test <- SourceDataSet$Patient %>%
-#             group_by(across(-CausesOfDeath)) %>%
-#             summarize(CausesOfDeath = paste0(CausesOfDeath, collapse = " / "))
-
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Check Tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 SDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "SourceDataSet",
-                                   Module.S = "CCP",
+                                   FREDAModule.S = "dsCCPhos::FREDAModule.CCP",
                                    Stage.S = "Source")
 
 
@@ -56,7 +46,7 @@ SDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "SourceDataSet",
 # Refine data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 RefinementOutput <- dsFreda::RefineDataDS(SourceDataSetName.S = "SourceDataSet",
-                                        Module.S = "CCP")
+                                          FREDAModule.S = "dsCCPhos::FREDAModule.CCP")
 
 RefinedDataSet <- RefinementOutput$DataSet
 

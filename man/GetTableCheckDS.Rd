@@ -24,7 +24,7 @@ GetTableCheckDS(
 A \code{list} containing informative meta data about a \code{data.frame}
 }
 \description{
-Wrapper function for \code{dsFreda::CheckTable()}. Checks out a \code{data.frame} and returns an informative list object.
+Wrapper function for \code{Freda::CheckTable()}. Checks out a \code{data.frame} and returns an informative list object.
 }
 \details{
 Server-side AGGREGATE method

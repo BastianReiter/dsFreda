@@ -3,6 +3,8 @@
 #'
 #' Return table of absolute and relative value frequencies for a nominal / ordinal feature.
 #'
+#' Server-side AGGREGATE method
+#'
 #' @param TableName.S \code{string} - Name of the Data frame that contains the feature
 #' @param FeatureName.S \code{string} - Name of feature
 #' @param GroupingFeatureName.S \code{string} - Name of optional grouping feature
@@ -69,37 +71,14 @@ GetFrequencyTableDS <- function(TableName.S,
 
 #-------------------------------------------------------------------------------
 
-  # Grouping of 'Table' depending on passing of additional grouping variable
-  if (!is.null(GroupingFeatureName.S))
-  {
-      FrequencyTable <- Table %>%
-                            select({{ GroupingFeatureName.S}},
-                                   {{ FeatureName.S }}) %>%
-                            group_by(!!sym(GroupingFeatureName.S),
-                                     !!sym(FeatureName.S))
-  } else {
-
-      FrequencyTable <- Table %>%
-                            select({{ FeatureName.S }}) %>%
-                            group_by(!!sym(FeatureName.S))
-  }
-
-  # Tibble containing absolute and relative frequencies
-  FrequencyTable <- FrequencyTable %>%
-                            summarize(AbsoluteFrequency = n()) %>%
-                            mutate(RelativeFrequency = AbsoluteFrequency / sum(AbsoluteFrequency)) %>%
-                            arrange(desc(AbsoluteFrequency), .by_group = TRUE) %>%
-                        ungroup() %>%
-                        mutate(NThreshold = PrivacySettings$NThreshold,
-                               IsMasked = case_when(AbsoluteFrequency <= PrivacySettings$NThreshold ~ TRUE,
-                                                    .default = FALSE),
-                               AbsoluteFrequency = case_when(IsMasked == TRUE ~ NA,
-                                                             .default = AbsoluteFrequency),
-                               RelativeFrequency = case_when(IsMasked == TRUE ~ NA,
-                                                             .default = RelativeFrequency))
+  Return <- Freda::GetFrequencyTable(Table = Table,
+                                     FeatureName = FeatureName.S,
+                                     GroupingFeatureName = GroupingFeatureName.S,
+                                     RemoveNA = RemoveNA.S,
+                                     PrivacySettings = PrivacySettings)
 
 #-------------------------------------------------------------------------------
-  return(as.data.frame(FrequencyTable))
+  return(Return)
 }
 
 

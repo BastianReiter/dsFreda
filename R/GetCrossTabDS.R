@@ -56,67 +56,13 @@ GetCrossTabDS <- function(TableName.S,
                   msg = paste0("The specified feature '", featurename, "' is of class '", class(Table[[featurename]]), "' and therefore not suitable."))
   }
 
-  # Depending on argument 'RemoveNA.S' define option that will control removal of NAs in cross tabulation
-  OptionUseNA <- "ifany"
-  if (RemoveNA.S == TRUE) { OptionUseNA <- "no" }
-
 #-------------------------------------------------------------------------------
 
-  # Get cross tab with joint counts
-  CrossTab <- do.call(table, c(Table[FeatureNames], list(useNA = OptionUseNA))) %>%
-                  as.data.frame() %>%
-                  rename(JointCount = "Freq")
-
-  # Calculate marginal counts and add them to 'CrossTab'
-  for (featurename in FeatureNames)
-  {
-      MarginalCounts <- CrossTab %>%
-                            group_by(across(all_of(featurename))) %>%
-                                summarize(!!sym(paste0("MargCount.", featurename)) := sum(JointCount, na.rm = TRUE)) %>%
-                            ungroup()
-
-      CrossTab <- CrossTab %>%
-                      left_join(MarginalCounts,
-                                by = join_by(!!sym(featurename)))
-  }
-
-
-  # Mask all Counts that are below 'PrivacySettings$NThreshold'
-  CrossTab <- CrossTab %>%
-                  mutate(across(c("JointCount", starts_with("MargCount.")),
-                                ~ case_when(.x <= PrivacySettings$NThreshold ~ TRUE,
-                                            .default = FALSE),
-                                .names = "IsMasked.{.col}")) %>%
-                  mutate(across(c("JointCount", starts_with("MargCount.")),
-                                ~ case_when(.x <= PrivacySettings$NThreshold ~ NA,
-                                            .default = .x)))
-
-
-  # Add relative frequencies (including marginal frequencies)
-  # CrossTab <- CrossTab %>%
-  #                 mutate(JointRelFreq = JointCount / sum(JointCount, na.rm = TRUE), .after = JointCount) %>%
-  #                 mutate(across(starts_with("MargCount."),
-  #                               ~ .x / sum(JointCount, na.rm = TRUE),
-  #                               .names = "MargRelFreq.{.col}")) %>%
-  #                 rename_with(.cols = starts_with("MargRelFreq.MargCount."),
-  #                             .fn = ~ str_remove(.x, "MargCount."))
-
-
-  # Perform Chi-Squared-Test and retrieve p-value
-  ChiSq.PValue <- do.call(table, c(Table[FeatureNames])) %>%      # The cross tab used for test ignores NA values
-                      as.matrix(.) %>%
-                      chisq.test(x = .) %>%
-                      pluck("p.value")
-
+  # Call FREDA function
+  Return <- Freda::GetCrossTab(Table = Table,
+                               FeatureNames = FeatureNames,
+                               RemoveNA = RemoveNA.S)
 
 #-------------------------------------------------------------------------------
-  if (PrivacyProfile %in% c("Development", "Loose"))
-  {
-      # Return list with CrossTab and ChiSq.PValue
-      return(list(CrossTab = as.data.frame(CrossTab),
-                  ChiSq.PValue = ChiSq.PValue))
-  } else {
-      # !!! TO DO: Implement cases for other Disclosure profiles
-      return(list(ChiSq.PValue = ChiSq.PValue))
-  }
+  return(Return)
 }
