@@ -75,7 +75,7 @@ PrepareSourceDataDS <- function(SourceDataSetName.S,
   if (!is.null(AddIDFeature.IDFeatureName.S)) { assert_that(is.string(AddIDFeature.IDFeatureName.S)) }
   if (!is.null(AddIDFeature.OverwriteExistingIDFeature.S)) { assert_that(is.flag(AddIDFeature.OverwriteExistingIDFeature.S)) }
   if (!(Conversion.IntoCharacter.S %in% c("None", "All", "Date"))) { stop("ERROR: Value of argument 'Conversion.IntoCharacter.S' must be one of 'None' / 'All' / 'Date'.") }
-  if (!is.null(Conversion.Date.S)) { assert_that(is.string(Conversion.Date.S)) }
+  if (!is.null(Conversion.IntoDate.S)) { assert_that(is.string(Conversion.IntoDate.S)) }
   if (!is.null(Conversion.IntoPOSIXct.S)) { assert_that(is.string(Conversion.IntoPOSIXct.S)) }
 
 #-------------------------------------------------------------------------------
