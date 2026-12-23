@@ -38,7 +38,7 @@ SourceDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 SDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "SourceDataSet",
-                                   FREDAModule.S = "dsCCPhos::FREDAModule.CCP",
+                                   FREDAModulePointer.S = "dsCCPhos::FREDAModule.CCP",
                                    Stage.S = "Source")
 
 

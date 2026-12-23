@@ -26,6 +26,7 @@ GetFrequencyTableDS <- function(TableName.S,
   # Table <- ADS$Diagnosis
   # FeatureName.S <- "DiagnosisID"
   # GroupingFeatureName.S <- "Grading"
+  # RemoveNA.S = FALSE
 
   # --- Argument Validation ---
   assert_that(is.string(TableName.S),
@@ -44,15 +45,15 @@ GetFrequencyTableDS <- function(TableName.S,
   # If 'PrivacyProfile' is 'Development', set NThreshold to -1, which effectively prevents subsequent masking
   if (PrivacyProfile == "Development") { NThreshold <- -1 }
 
+  # Get local object: Parse expression and evaluate
+  Table <- eval(parse(text = TableName.S), envir = parent.frame())
+
   # Check proportion of number of unique feature values to number of table rows
   if (PrivacyProfile != "Development")
   {
       assert_that(length(unique(Table[[FeatureName.S]])) / nrow(Table) < 0.05,
                   msg = "Abort due to disclosure risk: Too many unique feature values in proportion to table rows!")
   }
-
-  # Get local object: Parse expression and evaluate
-  Table <- eval(parse(text = TableName.S), envir = parent.frame())
 
   # Stop if 'FeatureName.S' is not part of 'Table' or if does not have a suitable class
   assert_that(FeatureName.S %in% names(Table),
