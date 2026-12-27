@@ -9,7 +9,6 @@
 #' @param FeatureName.S \code{string} - Name of feature
 #' @param GroupingFeatureName.S \code{string} - Name of optional grouping feature
 #' @param RemoveNA.S \code{logical} - Whether NA values should be removed before calculating statistics
-#' @param ReturnECDF.S \code{logical} - Whether an empirical cumulative distribution function should be returned additionally to sample statistics
 #'
 #' @return A \code{tibble} containing parametric and non-parametric sample statistics
 #'
@@ -20,8 +19,7 @@
 GetSampleStatisticsDS <- function(TableName.S,
                                   FeatureName.S,
                                   GroupingFeatureName.S = NULL,
-                                  RemoveNA.S = TRUE,
-                                  ReturnECDF.S = TRUE)
+                                  RemoveNA.S = TRUE)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
@@ -29,13 +27,11 @@ GetSampleStatisticsDS <- function(TableName.S,
   # FeatureName.S <- "PatientAgeAtDiagnosis"
   # GroupingFeatureName.S <- "TNM.M"
   # RemoveNA.S <- TRUE
-  # ReturnECDF.S <- TRUE
 
   # --- Argument Validation ---
   assert_that(is.string(TableName.S),
               is.string(FeatureName.S),
-              is.flag(RemoveNA.S),
-              is.flag(ReturnECDF.S))
+              is.flag(RemoveNA.S))
   if (!is.null(GroupingFeatureName.S)) { assert_that(is.string(GroupingFeatureName.S))
                                          assert_that(GroupingFeatureName.S != FeatureName.S,
                                                      msg = "Values for 'GroupingFeatureName.S' and 'FeatureName.S' can not be identical.") }
@@ -65,8 +61,7 @@ GetSampleStatisticsDS <- function(TableName.S,
   Return <- Freda::GetSampleStatistics(Table = Table,
                                        FeatureName = FeatureName.S,
                                        GroupingFeatureName = GroupingFeatureName.S,
-                                       RemoveNA = RemoveNA.S,
-                                       ReturnECDF = ReturnECDF.S)
+                                       RemoveNA = RemoveNA.S)
 
 #-------------------------------------------------------------------------------
   return(Return)

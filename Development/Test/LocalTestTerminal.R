@@ -46,7 +46,7 @@ SDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "SourceDataSet",
 # Refine data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 RefinementOutput <- dsFreda::RefineDataDS(SourceDataSetName.S = "SourceDataSet",
-                                          FREDAModule.S = "dsCCPhos::FREDAModule.CCP")
+                                          FREDAModulePointer.S = "dsCCPhos::FREDAModule.CCP")
 
 RefinedDataSet <- RefinementOutput$DataSet
 
@@ -61,6 +61,9 @@ RDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "RefinedDataSet",
                                    Module.S = "CCP",
                                    Stage.S = "Refined")
 
+
+Test <- GetFrequencyTableDS(TableName.S = "CCP.RDS.Diagnosis",
+                            FeatureName.S = "DiagnosisConfirmation")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
