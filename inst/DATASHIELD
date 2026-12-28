@@ -12,7 +12,6 @@ AggregateMethods:
     GetSampleStatisticsDS,
     GetSystemSpecsDS,
     GetTableCheckDS,
-    GetTestDataDS,
     GetTTEModelDS
 AssignMethods:
     RefineDataDS,

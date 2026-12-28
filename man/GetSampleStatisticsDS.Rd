@@ -8,8 +8,7 @@ GetSampleStatisticsDS(
   TableName.S,
   FeatureName.S,
   GroupingFeatureName.S = NULL,
-  RemoveNA.S = TRUE,
-  ReturnECDF.S = TRUE
+  RemoveNA.S = TRUE
 )
 }
 \arguments{
@@ -20,8 +19,6 @@ GetSampleStatisticsDS(
 \item{GroupingFeatureName.S}{\code{string} - Name of optional grouping feature}
 
 \item{RemoveNA.S}{\code{logical} - Whether NA values should be removed before calculating statistics}
-
-\item{ReturnECDF.S}{\code{logical} - Whether an empirical cumulative distribution function should be returned additionally to sample statistics}
 }
 \value{
 A \code{tibble} containing parametric and non-parametric sample statistics
